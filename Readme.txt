@@ -1,50 +1,53 @@
 Euclidean Triangulations with Spanning Trees and Dynamic Connectivity
+=====================================================================
 
+This project implements Euclidean Dynamical Triangulations (EDT) in 3 dimensions, extended with two spanning trees:
+- One on the tetrahedra (dual tree),
+- One on the vertices (primal tree).
 
-The Code implements Euclidean Dynamical Triangulations in 3 dimensions, adding two spanning trees, one on the tetrahedra and one on the vertices. 
+Overview
+--------
 
-A tree of tetrehedra takes all tetrehedra as nodes and  connects all terahedra via their triangular faces, without any loops or disconnected components. Thus every node is a tetrehedra and every econd node is a triangle in the dual-tree. The tree of vertices is the same, just visiting vertices along edges of the triangulation. There are many edges and triangles that are not visited by the trees, and they form the middlge graph. A graph on the middle graph goes from edge to triangle alternately, and can form loops and components. The smallest unit of such a graph is a pair of triangle and edge forming a length 2 graph.
+- The tetrahedron tree connects tetrahedra through shared triangles, forming a spanning tree without loops.
+- The vertex tree connects vertices through edges, again forming a loop-free structure.
+- Edges and triangles not part of the trees define a middle graph, which can contain loops and disconnected components. It is built from alternating edge–triangle paths. The smallest unit is a length-2 edge–triangle pair.
 
+Monte Carlo Moves
+-----------------
 
-The Pachner moves to change the geometry:
+The geometry is evolved using Monte Carlo moves:
 
-1. triangular-pillow
-2. quadrangular-pillow
-3. bistellar-flip
-4. dual-tree move
-5. vertex-tree move
+1. Triangular Pillow Move: Replaces two tetrahedra glued on a triangle with two new ones sharing three faces, introducing a vertex of degree 2. The inverse removes the vertex and restores the original neighbors.
 
+2. Quadrangular Pillow Move: Selects two triangles around an edge, opens the structure, and glues in two tetrahedra sharing two faces. It creates a degree-2 edge. The inverse removes such an edge if no degree-2 vertex is present.
 
+3. Bistellar Flip: Replaces a shared triangle between tetrahedra with a new edge, connecting two vertices and forming three tetrahedra around the edge. The inverse removes an edge of degree 3.
 
-1.) The triangular pillow takes a triangle, and separates the two tetrahedra that is glued by that triangular face, and glues there two tetrehedra (sharing 3 faces) in its place, introducing a vertex with coordination number 2. The inverse move finds a vertex with coordination number 2, removes the two tetrahedra, and glueas the outer neighbors.
+4. Dual Tree Move: Adds a missing edge to the dual tree (tetrahedra), forming a loop, then removes a random tree edge to keep the tree structure.
 
-2.) The quadrangular pillow selects two random trianglse around a random edge, and treats this structure defined by the two triangles as a rectangle. Opens up the trianuglation along this, separating the tetrahedra glued by these faces, and glues in its place two tetrahedra which share 2 faces. This move creates an edge with coordination number 2. The inverse move selects an edge with coordination number 2, and if it it doesn't have a vertex with coordination number 2 (created by the triangular pillows) then removes the two tetrahedra and glues the external objects.
+5. Vertex Tree Move: Same as above, but for the vertex-based spanning tree.
 
-3.) The bistellar flip move removes a triangular face between two triangles, replaces it with a vertex which connects the disconnected vertices of two adjacent tetrahedra, forming 3 tetrahedra around the new edge. The inverse move removes an edge with coordination number 3.
+Simulation
+----------
 
-4.) / 5. )  The tree moves find a location, where it adds the missing edge to the cycle around an edge or triangle, then randomly selects one tree-element to be removed, modifying the location of the tree this way.
+The code uses a Metropolis–Hastings algorithm with tunable probabilities for the above moves.
 
+Coupling Constants:
 
+- kappa0: bare Newton coupling
+- kappa3: bare cosmological coupling (tuned to fix volume)
+- betaL: loop coupling (penalizes loops in the middle graph)
+- betaC: component coupling (penalizes disconnected components)
 
-The code performs standard Monte Carlo Metropolis Hastings algorithm.
+To run standard EDT with two trees: set betaC = betaL = 0.
 
+Compilation
+-----------
 
+g++ main.cpp -I. -std=c++17 -O3 -o DT
 
-Coupling constants:
-
--kappa0: bare Newton coupling constant
--kappa3: bare consmological coupling constant
--betaL: bare looop coupling constant
--betaC: bare component coupling constant
-
-
-kappa3 is tuned to a particular value, determined by the desired Volume. 
-
-
-# run as:
-
-g++ main.cpp -I. -std=cc++17 -O3 -o DT
-
+Running the simulation
+----------------------
 
 # generate configuration file (Cfg) with the gen.sh
 
@@ -54,24 +57,22 @@ g++ main.cpp -I. -std=cc++17 -O3 -o DT
 # betaL : loop coupling
 # betaC : component coupling
 # Volume : number of tetrahedra (typically the fixed value), k means thousand
-# number : occasional extra number for the cfg/config if there are more at the same lococation 
-00
-# example: Cfg-2.1--0.2--0.6-8k.txt || or if counted: ||  Cfg-2.1--0.2--0.6-8k-42.txt
+# number : occasional extra number for the cfg/config if there are more at the same location
 
-# run as: ./DT <CFG>
+# example: Cfg-2.1--0.2--0.6-8k.txt
+# or if counted: Cfg-2.1--0.2--0.6-8k-42.txt
 
+# run as:
+./DT <CFG>
 
-
-
-CFG files are generated by "gen.sh"
-an example CFG file can be generated by the following content for the gen.sh:
-
+# CFG files are generated by "gen.sh"
+# an example CFG file can be generated by the following content for the gen.sh:
 
 for l in 0; do
 for k in 2; do
-for c in 0 ; do
+for c in 0; do
 for v in 3; do
-for num in 0 ; do
+for num in 0; do
 
 name=conf-${k}-${d}-${T}-${V}k-${to}.dat
 if [ ! -e ${name} ]; then
@@ -80,39 +81,37 @@ fi
 rand=$RANDOM
 
 cat > Cfg-$k-$l-$c-${v}k-${num}.txt << EOF             # FILENAME
-seed 						${rand}                    # seed of the random number
-kappa0							$k                     # gravitational coupling
-kappa3							-1                     # cosmological coupling
-betac						$c                         # component coupling
-betal						$l                         # loop coupling
-sigma3						0.04                       # strength of the volume fixing 
-m_bistellar_flip						0.5            # probability of the bistellar flip move
-m_vertextree					0.05                   # probability of the tree moves
-m_dualtree						0.05                   # probability of the tree moves
-m_quadrangular_pillow			0                      # probability of the quadrangular pillow move
-m_triangular_pillow						1              # probability of the triangular pillow move
+seed                          ${rand}                    # seed of the random number
+kappa0                        $k                         # gravitational coupling
+kappa3                        -1                         # cosmological coupling
+betac                         $c                         # component coupling
+betal                         $l                         # loop coupling
+sigma3                        0.04                       # strength of the volume fixing
+m_bistellar_flip              0.5                        # probability of the bistellar flip move
+m_vertextree                  0.05                       # probability of the tree moves
+m_dualtree                    0.05                       # probability of the tree moves
+m_quadrangular_pillow         0                          # probability of the quadrangular pillow move
+m_triangular_pillow           1                          # probability of the triangular pillow move
 
-measurementsweeps				400000                 # number of measurement sweeps to be performed
-thermalizationsweeps				20000              # number of thermalization sweeps to be performed
-ksteps						${v}0                      # number of attempted moves (multiplied by 1000) within a sweep
+measurementsweeps             400000                     # number of measurement sweeps to be performed
+thermalizationsweeps          20000                      # number of thermalization sweeps to be performed
+ksteps                        ${v}0                      # number of attempted moves (multiplied by 1000) within a sweep
 
+volume                        ${v}000                    # volume of the triangulation
+input                         0                          # start from minimal or from an input. If 0, starts from a minimal sphere
+infile                        conf-$k-$l-$c-${v}k.DT     # input triangulation file in case if input == 1
+outfile                       conf-$k-$l-$c-${v}k.DT     # name of the output triangulation file
+fileID                        $k-$l-$c-${v}k-${num}      # fileID, string to be used for every file to recognise outputs
+number                        ${num}                     # number in case if many runs for the same couplings
+printfreq                     1000                       # frequency in sweeps for updating the .DT file
 
-volume						${v}000                    # volume of the triangulation
-input						0                          # start from minimal or from an input. If 0, starts from a minimal sphere
-infile						conf-$k-$l-$c-${v}k.DT     # input triangulation file in case if input == 1
-outfile						conf-$k-$l-$c-${v}k.DT     # name of the output triangulation file
-fileID						$k-$l-$c-${v}k-${num}      # fileID, string to be used for every file to recognise outputs
-number						${num}                     # number in case if many runs for the same couplings
-printfreq					1000                       # frequency in sweeps for updating the .DT file
+measuresimplexdata            1                          # measures standard observables
+measureadjacency              0                          # measures the adjacency matrix (two types, change in main.cpp and recompile)
+measurehistograms             0                          # measure histograms of some observables
 
-measuresimplexdata				1                      # measures standard observables
-measureadjacency				0                      # measures the adjacency matrix (two type, change in main.cpp and recompile, check the code)
-measurehistograms				0                      # measure histograms of some observables
+adjacency_matrix_version      0                          # different weight versions
 
-adjacency_matrix_version			0                  # different weights 
-
-verbose						1	                       # prints the moves and some info during simulations
-
+verbose                       1                          # prints the moves and some info during simulations
 EOF
 
 done;
@@ -121,15 +120,4 @@ done;
 done;
 done;
 
-
-
-
-
-
-
-
-
-
-
-
-#Run the code with betaC = betaL = 0 for standard DT;
+# Run the code with betaC = betaL = 0 for standard DT
