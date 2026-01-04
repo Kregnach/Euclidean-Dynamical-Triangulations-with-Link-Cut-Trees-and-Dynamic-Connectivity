@@ -5,6 +5,15 @@ This project implements Euclidean Dynamical Triangulations (EDT) in 3 dimensions
 - One on the tetrahedra (dual tree),
 - One on the vertices (primal tree).
 
+Reference
+---------
+
+This code implements the model and Monte Carlo update logic described in:
+
+- Timothy Budd, Dániel Németh, *Phases of Tree-decorated Dynamical Triangulations in 3D*, arXiv:2507.01604 (JHEP 08 (2025) 221), DOI: 10.1007/JHEP08(2025)221
+  - arXiv: https://arxiv.org/abs/2507.01604
+  - PDF: https://arxiv.org/pdf/2507.01604
+
 Overview
 --------
 

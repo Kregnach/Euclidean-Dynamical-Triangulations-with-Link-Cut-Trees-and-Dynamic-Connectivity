@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code in academic work, please cite the paper below."
+title: "Euclidean Dynamical Triangulations with Link-Cut Trees and Dynamic Connectivity"
+type: software
+license: MIT
+authors:
+  - family-names: Budd
+    given-names: Timothy
+  - family-names: Németh
+    given-names: Dániel
+repository-code: "https://github.com/Kregnach/Euclidean-Dynamical-Triangulations-with-Link-Cut-Trees-and-Dynamic-Connectivity"
+preferred-citation:
+  type: article
+  title: "Phases of Tree-decorated Dynamical Triangulations in 3D"
+  authors:
+    - family-names: Budd
+      given-names: Timothy
+    - family-names: Németh
+      given-names: Dániel
+  doi: 10.1007/JHEP08(2025)221
+  journal: "JHEP"
+  year: 2025
+  issue: 08
+  pages: "221"
+  url: "https://arxiv.org/abs/2507.01604"
