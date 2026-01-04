@@ -1,6 +1,17 @@
 #ifndef GRAPHMOVES_H
 #define GRAPHMOVES_H
 
+template <size_t N, typename F>
+static inline void for_each_unique_node(const std::array<TreeNode*, N>& nodes, F&& f) {
+	for (size_t i = 0; i < N; ++i) {
+		bool seen = false;
+		for (size_t j = 0; j < i; ++j) {
+			if (nodes[j] == nodes[i]) { seen = true; break; }
+		}
+		if (!seen) f(nodes[i]);
+	}
+}
+
 
 template<typename RNG> std::pair<Handle,Handle> Triangulation::randomGraphSpanningTreeMove(RNG & rng) {
 	// choose a uniform edge not in the spanning tree
@@ -131,12 +142,13 @@ template<typename RNG> bool Triangulation::TryGraphDualTreeMove(RNG & rng) {
 
 
 bool Triangulation::setGraphFaceLinksAfterMove02(Handle origin) {
-	std::vector<Handle> facehandles = {
+	const std::array<Handle, 5> facehandles{{
 	    origin,
 	    origin.getAdjacent2D(),
 	    origin.getPrevious().getAdjacent2D(),
 	    origin.getNext().getAdjacent2D(),
-	    origin.getAdjacent3D().getPrevious().getAdjacent2D()};
+	    origin.getAdjacent3D().getPrevious().getAdjacent2D()
+	}};
 	
 	for( auto h : facehandles ) setGraphFaceLinks(h);
 	
@@ -145,12 +157,13 @@ bool Triangulation::setGraphFaceLinksAfterMove02(Handle origin) {
 }
 
 bool Triangulation::unsetGraphFaceLinksAfterMove02(Handle origin) {
-	std::vector<Handle> facehandles = {
+	const std::array<Handle, 5> facehandles{{
 	    origin,
 	    origin.getAdjacent2D(),
 	    origin.getPrevious().getAdjacent2D(),
 	    origin.getNext().getAdjacent2D(),
-	    origin.getAdjacent3D().getPrevious().getAdjacent2D()};
+	    origin.getAdjacent3D().getPrevious().getAdjacent2D()
+	}};
 	
 	for( auto h : facehandles ) unsetGraphFaceLinks(h);
 	
@@ -163,12 +176,13 @@ bool Triangulation::unsetGraphFaceLinksAfterMove20(Handle handle) { unsetGraphFa
 
 
 void Triangulation::clearGraphFaceLinksBeforeMove20(Handle origin) {
-	std::vector<Handle> facehandles = {
+	const std::array<Handle, 5> facehandles{{
 	    origin,
 	    origin.getAdjacent2D(),
 	    origin.getPrevious().getAdjacent2D(),
 	    origin.getNext().getAdjacent2D(),
-	    origin.getAdjacent3D().getPrevious().getAdjacent2D()};
+	    origin.getAdjacent3D().getPrevious().getAdjacent2D()
+	}};
 
 	for( auto h : facehandles ) unsetGraphFaceLinks(h);
 }
@@ -193,7 +207,7 @@ void Triangulation::unsetGraphFaceLinks(Handle h) {
 
 
 void Triangulation::clearGraphFaceLinksBeforeMove32(Handle diagonal) {
-	std::vector<Handle> facehandles{ 
+	const std::array<Handle, 9> facehandles{{ 
 	        diagonal.getAdjacent3D().getPrevious().getAdjacent2D(),
 	        diagonal.getNext().getAdjacent2D(),
 	        diagonal.getAdjacent2D().getAdjacent3D().getNext().getAdjacent2D(),
@@ -203,61 +217,62 @@ void Triangulation::clearGraphFaceLinksBeforeMove32(Handle diagonal) {
 	        diagonal.getAdjacent3D().getAdjacent2D(),
 	        diagonal.getAdjacent2D(),
 	        diagonal
-	    };
+	    }};
 
 	for( auto h : facehandles ) unsetGraphFaceLinks(h);
 }
 
 
 void Triangulation::clearGraphFaceLinksBeforeMove23(Handle interface) {
-	std::vector<Handle> facehandles{ 
+	const std::array<Handle, 7> facehandles{{ 
 	        interface.getAdjacent2D(),
 	        interface.getNext().getAdjacent2D(),
 	        interface.getPrevious().getAdjacent2D(),
 	        interface.getPrevious().getAdjacent3D().getAdjacent2D(),
 	        interface.getNext().getAdjacent3D().getAdjacent2D(),
 	        interface.getAdjacent3D().getAdjacent2D(),
-	        interface};
+	        interface
+	    }};
 	        
 	for( auto h : facehandles ) unsetGraphFaceLinks(h);
 	
 }
 
 bool Triangulation::setGraphFaceLinksAfterMove32(Handle interface) {
-	std::set<TreeNode *> faces{ 
+	const std::array<TreeNode*, 7> faces{{
 		interface.getAdjacent2D().getFaceNode(),
 		interface.getNext().getAdjacent2D().getFaceNode(),
 		interface.getPrevious().getAdjacent2D().getFaceNode(),
 		interface.getPrevious().getAdjacent3D().getAdjacent2D().getFaceNode(),
 		interface.getNext().getAdjacent3D().getAdjacent2D().getFaceNode(),
 		interface.getAdjacent3D().getAdjacent2D().getFaceNode(),
-		interface.getFaceNode()}; 
-	bool success = true;
+		interface.getFaceNode()
+	}};
 
-	for( auto n : faces ) setGraphFaceLinks(n->getHandle()); 
+	for_each_unique_node(faces, [this](TreeNode* n) { setGraphFaceLinks(n->getHandle()); });
 
 	return true;
 }
 
 bool Triangulation::unsetGraphFaceLinksAfterMove32(Handle interface) {
-	std::set<TreeNode *> faces{ 
+	const std::array<TreeNode*, 7> faces{{
 		interface.getAdjacent2D().getFaceNode(),
 		interface.getNext().getAdjacent2D().getFaceNode(),
 		interface.getPrevious().getAdjacent2D().getFaceNode(),
 		interface.getPrevious().getAdjacent3D().getAdjacent2D().getFaceNode(),
 		interface.getNext().getAdjacent3D().getAdjacent2D().getFaceNode(),
 		interface.getAdjacent3D().getAdjacent2D().getFaceNode(),
-		interface.getFaceNode()}; 
-	bool success = true;
+		interface.getFaceNode()
+	}};
 
-	for( auto n : faces ) unsetGraphFaceLinks(n->getHandle()); 
+	for_each_unique_node(faces, [this](TreeNode* n) { unsetGraphFaceLinks(n->getHandle()); });
 
 	return true;
 }
 
 
 bool Triangulation::setGraphFaceLinksAfterMove23(Handle diagonal) {
-	std::set<TreeNode *> faces{ 
+	const std::array<TreeNode*, 9> faces{{
         diagonal.getAdjacent3D().getPrevious().getAdjacent2D().getFaceNode(),
         diagonal.getNext().getAdjacent2D().getFaceNode(),
         diagonal.getAdjacent2D().getAdjacent3D().getNext().getAdjacent2D().getFaceNode(),
@@ -267,18 +282,16 @@ bool Triangulation::setGraphFaceLinksAfterMove23(Handle diagonal) {
         diagonal.getAdjacent3D().getAdjacent2D().getFaceNode(),
         diagonal.getAdjacent2D().getFaceNode(),
         diagonal.getFaceNode()
-	};
-    
-	bool success = true;
-	
-	for( auto n : faces ) setGraphFaceLinks(n->getHandle());
+	}};
+
+	for_each_unique_node(faces, [this](TreeNode* n) { setGraphFaceLinks(n->getHandle()); });
 	
 
 return true;
 }
 
 bool Triangulation::unsetGraphFaceLinksAfterMove23(Handle diagonal) {
-	std::set<TreeNode *> faces{ 
+	const std::array<TreeNode*, 9> faces{{
 		diagonal.getAdjacent3D().getPrevious().getAdjacent2D().getFaceNode(),
 		diagonal.getNext().getAdjacent2D().getFaceNode(),
 		diagonal.getAdjacent2D().getAdjacent3D().getNext().getAdjacent2D().getFaceNode(),
@@ -288,11 +301,9 @@ bool Triangulation::unsetGraphFaceLinksAfterMove23(Handle diagonal) {
 		diagonal.getAdjacent3D().getAdjacent2D().getFaceNode(),
 		diagonal.getAdjacent2D().getFaceNode(),
 		diagonal.getFaceNode()
-	};
+	}};
 
-	bool success = true;
-	
-	for( auto n : faces ) unsetGraphFaceLinks(n->getHandle());
+	for_each_unique_node(faces, [this](TreeNode* n) { unsetGraphFaceLinks(n->getHandle()); });
 
 	return true;
 }
