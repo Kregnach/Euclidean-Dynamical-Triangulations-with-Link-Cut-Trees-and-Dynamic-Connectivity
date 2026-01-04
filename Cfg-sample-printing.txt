@@ -1,0 +1,31 @@
+seed 1
+kappa0 -1
+kappa3 2.6
+betac 0
+betal 0
+sigma3 0.05
+m_bistellar_flip 1
+m_vertextree 1
+m_dualtree 1
+m_quadrangular_pillow 1
+m_triangular_pillow 1
+
+tuningsweeps 0
+measurementsweeps 1
+thermalizationsweeps 1
+ksteps 1
+
+volume 10
+input 0
+infile conf-sample-printing.DT
+outfile conf-sample-printing.DT
+fileID sample-printing
+number 0
+printfreq 1
+
+measuresimplexdata 1
+measureadjacency 1
+measurehistograms 0
+adjacency_matrix_version 0
+
+verbose 1
