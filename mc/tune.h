@@ -1,8 +1,8 @@
 #ifndef TUNE_H
 #define TUNE_H
 
-template<typename RNG> std::vector<uint64_t> MCMoves( Triangulation & triangulation, uint64_t target, RNG & rng ) {
-    std::vector<uint64_t> moves(9,0);
+template<typename RNG> std::array<uint64_t, 9> MCMoves( Triangulation & triangulation, uint64_t target, RNG & rng ) {
+    std::array<uint64_t, 9> moves{};
 
     for(uint64_t i=0;i<target;++i) moves[ MonteCarloGraphMove(triangulation,rng) ]++;
 

@@ -32,8 +32,8 @@ int thermalizationsweeps = 0;
 int tuningsweeps = 0;
 int ksteps = 0;
 
-std::vector<uint64_t> moves(9,0);
-std::vector<uint64_t> mov(9,0);
+std::array<uint64_t, 9> moves{};
+std::array<uint64_t, 9> mov{};
 
 
 //FIXED PARAMTERS NOW

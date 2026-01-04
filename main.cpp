@@ -25,7 +25,7 @@ void SetProposedFrequencies() {
 	if(!p2_0) probm2 = 1/vm2;
 	if(!p3_0) probm3 = 1/vm3;
 	if(!pt_v) probmtv = 1/vm4;
-	if(!pt_d) probmtv = 1/vm5;
+	if(!pt_d) probmtd = 1/vm5;
 	
 	if(probm1 > 100) probm1 = 50.0;
 	if(probm2 > 100) probm2 = 50.0;
@@ -159,7 +159,7 @@ int main(int argc, char **argv) {
 
 		if(verbose) {
 			printf("moves: \t");
-			for(int i=0;i<9;i++) printf("%ld\t",mov[i]); printf("\n"); 
+			for(int i=0;i<9;i++) printf("%" PRIu64 "\t", mov[i]); printf("\n"); 
 			for(int i=0;i<8;i++) moves[i] += mov[i];
 		}
 
@@ -184,7 +184,7 @@ int main(int argc, char **argv) {
 
 		if(verbose) {
 			printf("\nmoves: \t");
-			for(int i=0;i<9;i++) printf("%ld\t",mov[i]); printf("\n"); 
+			for(int i=0;i<9;i++) printf("%" PRIu64 "\t", mov[i]); printf("\n"); 
 			for(int i=0;i<8;i++) moves[i] += mov[i];
 		}
 		

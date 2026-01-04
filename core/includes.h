@@ -6,6 +6,7 @@
 
 
 #include <vector>
+#include <array>
 #include <iostream>
 #include <time.h>
 #include <queue>
@@ -19,6 +20,7 @@
 #include <bitset>
 #include <tuple>
 #include <cstdint>
+#include <cinttypes>
 #include <numeric>
 
 #include "core/globals.h"
